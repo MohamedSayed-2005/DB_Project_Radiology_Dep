@@ -1,0 +1,72 @@
+@model PatientFormViewModel
+@{
+    ViewData["Title"] = "Register patient";
+}
+
+<h1 class="h3 mb-3">Register patient</h1>
+
+<div class="card shadow-sm">
+    <div class="card-body p-4">
+        <form asp-action="Create" method="post" enctype="multipart/form-data" novalidate>
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="FullName" class="form-label"></label>
+                    <input asp-for="FullName" class="form-control" />
+                    <span asp-validation-for="FullName" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="DateOfBirth" class="form-label"></label>
+                    <input asp-for="DateOfBirth" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" type="email" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Phone" class="form-label"></label>
+                    <input asp-for="Phone" class="form-control" placeholder="+20 100 000 0000" />
+                    <span asp-validation-for="Phone" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Photo" class="form-label"></label>
+                    <input asp-for="Photo" class="form-control" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+                    <div class="form-text">JPG, PNG or WEBP, up to 2 MB.</div>
+                    <span asp-validation-for="Photo" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 d-flex align-items-end">
+                    <img id="photoPreview" alt="Photo preview" class="rounded border d-none" style="max-height:120px" />
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Save patient</button>
+                <a href="/Patients" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Show a preview of the chosen photo
+        document.getElementById('Photo').addEventListener('change', function () {
+            const img = document.getElementById('photoPreview');
+            const file = this.files && this.files[0];
+            if (file && file.type.startsWith('image/')) {
+                img.src = URL.createObjectURL(file);
+                img.classList.remove('d-none');
+            } else {
+                img.classList.add('d-none');
+            }
+        });
+    </script>
+}

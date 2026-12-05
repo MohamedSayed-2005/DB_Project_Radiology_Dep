@@ -1,0 +1,29 @@
+@model List<Patient>
+@inject IPhotoService Photos
+@{
+    ViewData["Title"] = "Patients";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Patients (temporary list)</h1>
+    <a href="/PatientRegistration/Create" class="btn btn-primary">+ Register patient</a>
+</div>
+
+<table class="table table-striped align-middle bg-white shadow-sm">
+    <thead>
+        <tr><th>Photo</th><th>ID</th><th>Name</th><th>Date of birth</th><th>Email</th><th>Phone</th></tr>
+    </thead>
+    <tbody>
+    @foreach (var p in Model)
+    {
+        <tr>
+            <td><img class="patient-thumb" src="@Photos.GetUrl(p.PhotoPath)" alt="photo" /></td>
+            <td>@p.PatientId</td>
+            <td>@p.FullName</td>
+            <td>@p.DateOfBirth.ToString("d MMM yyyy")</td>
+            <td>@p.Email</td>
+            <td>@p.Phone</td>
+        </tr>
+    }
+    </tbody>
+</table>
