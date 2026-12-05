@@ -4,7 +4,7 @@
 
 ASP.NET Core MVC + EF Core (code first) + PostgreSQL.
 
-## Included here (Members A and B).
+## Included here (Members A and B)
 - A: login/logout, cookie auth, global `[Authorize]`, models, DbContext, seed data, `IPhotoService`, layout
 - B: register patient + photo upload (`PatientRegistrationController`, `PatientFormViewModel`, `Create.cshtml`, `PhotoService`)
 - NOT included: Member C (`PatientsController`, list/edit/delete views, `_Pagination`). Until C's files are added, `/Patients` returns 404, so use `/PatientRegistration/Create` to test.
