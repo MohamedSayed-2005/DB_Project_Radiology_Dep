@@ -1,0 +1,26 @@
+@{
+    ViewData["Title"] = "Radiology department";
+    var signed = User.Identity?.IsAuthenticated == true;
+}
+<section class="hero">
+    <div class="intro">
+        <div class="eyebrow"><span class="dot"></span> Radiology department</div>
+        <h1>Your scans.<br /><em>Your results.</em></h1>
+        <p>Keep track of your appointments, review your examination history and read your radiologist’s report in one secure patient portal.</p>
+        <div class="actions">
+            <a class="btn" href="@(signed ? "/Account/Portal" : "/Account/Login")">@(signed ? "Open my workspace" : "Patient sign in") <span>→</span></a>
+            <a class="text-link" href="/Home/Contact">Contact reception</a>
+        </div>
+    </div>
+    <img class="hero-image" src="/images/radiology.png" alt="A radiology technologist reviewing a scan beside an MRI machine" width="1536" height="1024" />
+</section>
+<section class="services">
+    <div class="between"><h2>Imaging services</h2><a class="text-link" href="/Doctors">Meet the radiologists &nbsp; ↗</a></div>
+    <div class="service-grid">
+        <div><svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="35" rx="10"/><circle cx="24" cy="21" r="12"/><path d="M14 43l4-18h12l4 18zM17 35h14M9 10h1"/></svg><div><h3>MRI</h3><span>Magnetic resonance</span></div></div>
+        <div><svg viewBox="0 0 48 48"><circle cx="24" cy="21" r="18"/><circle cx="24" cy="21" r="10"/><path d="M8 43h32M24 43V32M14 32h20M24 3v4M6 21h4M38 21h4"/></svg><div><h3>CT scan</h3><span>Computed tomography</span></div></div>
+        <div><svg viewBox="0 0 48 48"><rect x="5" y="4" width="38" height="40" rx="4"/><path d="M24 10v28M24 15q-4-6-10-3M24 15q4-6 10-3M24 21q-8-7-13-2M24 21q8-7 13-2M24 27q-8-7-13-2M24 27q8-7 13-2M24 33q-8-7-12-2M24 33q8-7 12-2"/></svg><div><h3>X-ray</h3><span>Digital radiography</span></div></div>
+        <div><svg viewBox="0 0 48 48"><path d="M8 4h32v27H8zM4 36h40v6H4zM22 10l-9 12q11 7 22 0l-9-12zM19 15q5 3 10 0M16 19q8 5 16 0"/></svg><div><h3>Ultrasound</h3><span>Sonography</span></div></div>
+    </div>
+</section>
+<section class="callout between"><div><h2>Planning your first visit?</h2><p>Contact reception with your preferred date. Our team will help arrange your scan.</p></div><a class="btn outline" href="/Home/Contact">Send an inquiry &nbsp; →</a></section>

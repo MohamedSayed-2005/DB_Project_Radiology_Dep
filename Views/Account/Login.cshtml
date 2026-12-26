@@ -1,0 +1,12 @@
+@model LoginViewModel
+@{ ViewData["Title"] = "Sign in"; }
+<div class="narrow panel">
+    <div class="eyebrow">Patient &amp; staff portal</div><h1>Sign in</h1>
+    <form class="stack" asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+        <div asp-validation-summary="All"></div>
+        <label asp-for="Email"></label><input asp-for="Email" autocomplete="username" placeholder="name@example.com" required />
+        <label asp-for="Password"></label><input asp-for="Password" autocomplete="current-password" required />
+        <button>Sign in &nbsp; →</button>
+    </form>
+    <p>New patient? <a href="/Account/Register">Create an account</a></p>
+</div>

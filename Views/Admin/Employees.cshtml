@@ -1,0 +1,58 @@
+@model EmployeeDirectory
+@{ ViewData["Title"] = "User accounts"; ViewData["Status"] = Model.SelectedStatus; }
+<a class="back" href="/Admin">← Dashboard</a>
+<div class="between page-head"><h1>User accounts</h1><a class="btn" href="/Admin/CreateEmployee">＋ Create account</a></div>
+<p>Create employee accounts here. For a patient with an existing record, open <a href="/Patients">Patients</a> and select <strong>Create patient login</strong> on their profile.</p>
+<div class="between toolbar">
+    <partial name="_RoleFilter" model="@(Model.SelectedRole ?? string.Empty)" />
+    <span>@Model.Users.Count @(Model.Users.Count == 1 ? "account" : "accounts")</span>
+</div>
+<div class="table-responsive">
+<table class="account-table"><thead><tr><th>Account</th><th>Role</th><th>Created</th><th>Access</th><th>Actions</th></tr></thead><tbody>
+@if (Model.Users.Count == 0)
+{
+    <tr><td colspan="5">No accounts match these filters. <a href="/Admin/Employees?status=All">Show all accounts</a></td></tr>
+}
+@foreach (var u in Model.Users)
+{
+    <tr>
+        <td><strong>@u.ProfileName</strong><small>@u.Email</small></td>
+        <td data-label="Role">@u.Role.RoleName</td>
+        <td data-label="Created">@Clinic.Stamp(u.CreatedAt)</td>
+        <td data-label="Access">@u.Status</td>
+        <td>
+            <div class="account-actions">
+                @if (u.Status == AccountStatus.Archived)
+                {
+                    <a asp-action="ArchivedProfile" asp-route-id="@u.UserId">View profile</a>
+                }
+                else
+                {
+                    <a class="btn small outline" asp-action="EditAccount" asp-route-id="@u.UserId" aria-label="Edit @u.Email">Edit</a>
+                    @if (u.UserId != User.Id())
+                    {
+                        <form asp-action="ArchiveAccount" asp-route-id="@u.UserId" method="post"
+                              data-confirm="Archive @u.Email? Sign-in will stop. The profile and all hospital records will be preserved.">
+                            <button class="small outline danger" aria-label="Archive @u.Email">Archive</button>
+                        </form>
+                    }
+                    else { <small>Your account</small> }
+                }
+            </div>
+        </td>
+    </tr>
+}
+</tbody></table></div>
+@if (Model.Doctors.Count > 0)
+{
+<h2>Google Calendar assignments</h2>
+<p>Use a dedicated test calendar for each doctor. Share it with the configured service account before saving its ID.</p>
+@foreach (var d in Model.Doctors)
+{
+    <form asp-action="Calendar" asp-route-id="@d.DoctorId" method="post" class="toolbar">
+        <label for="cal-@d.DoctorId">@d.FullName</label>
+        <input id="cal-@d.DoctorId" value="@d.CalendarId" name="calendarId" maxlength="255" placeholder="Google Calendar ID" required />
+        <button class="outline small">Save calendar</button>
+    </form>
+}
+}

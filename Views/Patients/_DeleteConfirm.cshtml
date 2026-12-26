@@ -1,0 +1,14 @@
+@model PatientListViewModel
+<dialog id="deleteModal" aria-labelledby="deleteModalLabel">
+    <form asp-action="Delete" method="post">
+        <h2 id="deleteModalLabel">Delete patient</h2>
+        <p>Delete <strong id="deletePatientName"></strong> and their photo? This cannot be undone.</p>
+        <input type="hidden" name="id" id="deleteId" />
+        <input type="hidden" name="search" value="@Model.Search" />
+        <input type="hidden" name="page" value="@Model.Page" />
+        <div class="actions">
+            <button type="button" class="outline" onclick="this.closest('dialog').close()">Cancel</button>
+            <button type="submit" class="danger">Yes, delete</button>
+        </div>
+    </form>
+</dialog>

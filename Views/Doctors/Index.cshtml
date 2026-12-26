@@ -1,0 +1,17 @@
+@model List<Doctor>
+@{ ViewData["Title"] = "Radiologists"; }
+<div class="page-head"><div class="eyebrow">Our team</div><h1>Radiologists</h1>
+<p>Our radiologists interpret examinations and prepare patient reports. Contact reception for appointment requests.</p></div>
+<div class="fields">
+@foreach (var d in Model)
+{
+    <section class="panel doctor-card">
+        <div class="eyebrow">Diagnostic radiology</div><h2>@d.FullName</h2>
+        <div class="actions">
+            <a class="doctor-link" asp-action="Details" asp-route-id="@d.DoctorId" aria-label="View profile for @d.FullName">View profile →</a>
+            @if (User.Reception() || (User.IsInRole(Roles.Doctor) && User.Id() == d.UserId))
+            { <a asp-action="Calendar" asp-route-id="@d.DoctorId">Calendar sync ↗</a> }
+        </div>
+    </section>
+}
+</div>

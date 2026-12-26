@@ -1,0 +1,16 @@
+@model List<Inquiry>
+@{ ViewData["Title"] = "Inquiries"; }
+<div class="page-head"><div class="eyebrow">Reception</div><h1>Inquiries</h1></div>
+@if (Model.Count == 0) { <div class="empty">No inquiries yet.</div> }
+@foreach (var message in Model)
+{
+    <article class="panel">
+        <div class="between">
+            <div><h3>@message.Name</h3><small>@message.Email · @Clinic.Stamp(message.SubmittedAt)</small></div>
+            @if (message.ResolvedAt.HasValue) { <span class="badge Completed">Resolved</span> }
+            else
+            { <form asp-action="Resolve" asp-route-id="@message.InquiryId" method="post"><button class="outline small">Mark resolved</button></form> }
+        </div>
+        <p class="pre">@message.Message</p>
+    </article>
+}

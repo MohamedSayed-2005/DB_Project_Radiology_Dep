@@ -1,0 +1,57 @@
+@{
+    var signed = User.Identity?.IsAuthenticated == true;
+    var current = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Active(string section) => current == section ? "active" : "";
+}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · Nile Radiology</title>
+    <link rel="icon" href="/images/mark.svg" />
+    <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
+</head>
+<body>
+<header>
+    <div class="wrap top">
+        <a href="/" class="brand"><img src="/images/mark.svg" alt="" width="40" height="40" />Nile <span>Radiology</span></a>
+        <button class="outline menu" aria-expanded="false" aria-controls="nav" type="button">Menu ☰</button>
+        <nav id="nav">
+            @if (signed)
+            {
+                @if (User.IsInRole(Roles.Admin)) { <a class="@Active("Admin")" href="/Admin">Dashboard</a> }
+                @if (User.IsInRole(Roles.Patient)) { <a class="@Active("Patients")" href="/Patients/Mine">My profile</a> }
+                else if (!User.IsInRole(Roles.Technician)) { <a class="@Active("Patients")" href="/Patients">Patients</a> }
+                <a class="@Active("Appointments")" href="/Appointments">@(User.IsInRole(Roles.Technician) ? "Examinations" : User.IsInRole(Roles.Doctor) ? "Worklist" : "Appointments")</a>
+            }
+            else { <a class="@(Context.Request.Path == "/" ? "active" : "")" href="/">Home</a> }
+            <a class="@Active("Doctors")" href="/Doctors">Radiologists</a>
+            @if (User.Reception()) { <a href="/Admin/Inquiries">Inquiries</a> }
+            else if (!signed || User.IsInRole(Roles.Patient)) { <a href="/Home/Contact">Contact</a> }
+            <div class="account">
+                @if (signed)
+                {
+                    @if (User.IsInRole(Roles.Patient)) { <a class="role" href="/Account/Password">Password</a> }
+                    else { <a class="role" title="@User.Identity!.Name" href="/Account/Profile">My profile</a> }
+                    <form asp-controller="Account" asp-action="Logout" method="post"><button class="outline small">Log out</button></form>
+                }
+                else
+                {
+                    <a href="/Account/Login">Sign in</a>
+                    <a class="btn" href="/Account/Register">Create account</a>
+                }
+            </div>
+        </nav>
+    </div>
+</header>
+<main class="wrap">
+    @if (TempData["Success"] is string ok) { <div class="notice" role="status">@ok</div> }
+    @if (TempData["Error"] is string error) { <div class="notice error" role="alert">@error</div> }
+    @RenderBody()
+</main>
+<footer><div class="wrap between"><span>Nile Radiology &nbsp; / &nbsp; Cairo, Egypt</span><a href="/Home/Contact">Contact reception ↗</a></div></footer>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

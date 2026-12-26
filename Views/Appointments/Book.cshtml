@@ -1,0 +1,64 @@
+@model BookingForm
+@{ ViewData["Title"] = "Book appointment"; }
+<div class="panel form-panel">
+    <div class="eyebrow">New examination request</div><h1>Book appointment</h1>
+    <form asp-action="Book" method="post">
+        <div asp-validation-summary="All"></div>
+        <div class="fields">
+            <div class="wide patient-search">
+                <label for="patientSearch">Patient</label>
+                <input asp-for="PatientId" type="hidden" />
+                <input id="patientSearch" type="search" autocomplete="off" required
+                       placeholder="Search by name, ID or phone" aria-describedby="searchStatus"
+                       value="@(Model.PatientName == null ? "" : $"{Model.PatientName} · #{Model.PatientId}")" />
+                <div id="patientResults" class="patient-results"></div>
+                <small id="searchStatus" role="status"></small>
+            </div>
+            <fieldset class="wide exam-picker">
+                <legend>Examination</legend>
+                <div><label asp-for="ModalityId"></label>
+                    <select asp-for="ModalityId" required>
+                        <option value="">Choose modality</option>
+                        @foreach (var exam in Model.Exams.DistinctBy(x => x.ModalityId))
+                        { <option value="@exam.ModalityId">@exam.Modality.Name</option> }
+                    </select>
+                </div>
+                <div><label asp-for="BodyPart"></label>
+                    <select asp-for="BodyPart" data-selected="@Model.BodyPart" required disabled>
+                        <option value="">Choose modality first</option>
+                    </select>
+                </div>
+                <div><label asp-for="ConfigTypeId"></label>
+                    <select asp-for="ConfigTypeId" data-selected="@Model.ConfigTypeId" required disabled>
+                        <option value="">Choose body part first</option>
+                    </select>
+                </div>
+                <small class="wide" id="examHint" role="status">Choose the configuration on the examination request.</small>
+            </fieldset>
+            <div><label asp-for="DoctorId"></label>
+                <select asp-for="DoctorId" required><option value="">Select a radiologist</option>
+                @foreach (var d in Model.Doctors) { <option value="@d.DoctorId">@d.FullName</option> }
+                </select></div>
+            <div><label asp-for="TechnicianId"></label>
+                <select asp-for="TechnicianId" required><option value="">Select a technician</option>
+                @foreach (var t in Model.Technicians) { <option value="@t.TechnicianId">@t.FullName</option> }
+                </select></div>
+            <div><label asp-for="Priority"></label>
+                <select asp-for="Priority" required>
+                @foreach (var priority in Enum.GetNames<Priority>()) { <option value="@priority">@priority</option> }
+                </select></div>
+            <div><label asp-for="LocalStart"></label>
+                <input asp-for="LocalStart" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" step="60" required />
+                <small>Choose any future start time. Each exam takes 30 minutes.</small></div>
+            <div class="wide"><label asp-for="Request"></label><textarea asp-for="Request" rows="3" placeholder="Reason for the examination and relevant instructions" required></textarea></div>
+        </div>
+        <div class="actions"><button>Confirm booking</button><a href="/Appointments">Cancel</a></div>
+    </form>
+</div>
+@section Scripts {
+    <script id="examCatalog" type="application/json">@Json.Serialize(Model.Exams.Select(x => new {
+        modality = x.ModalityId, part = x.Name, config = x.ConfigTypeId, label = x.ConfigType.Name
+    }))</script>
+    <script src="~/js/exam-picker.js" asp-append-version="true"></script>
+    <script src="~/js/patient-search.js" asp-append-version="true"></script>
+}

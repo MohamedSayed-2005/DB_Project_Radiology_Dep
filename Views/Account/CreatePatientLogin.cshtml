@@ -1,0 +1,18 @@
+@model PatientLoginForm
+@{
+    ViewData["Title"] = "Create patient login";
+    Patient patient = ViewBag.Patient;
+}
+<a class="back" href="/Patients/Details/@patient.PatientId">← Patient profile</a>
+<section class="narrow panel">
+    <div class="eyebrow">Administration · Patient #@patient.PatientId</div>
+    <h1>Create patient login</h1>
+    <p>Confirm the identity and email of <strong>@patient.FullName</strong> before giving access to their visits and final reports.</p>
+    <form class="stack" asp-action="CreatePatientLogin" asp-route-id="@patient.PatientId" method="post">
+        <div asp-validation-summary="All"></div>
+        <label asp-for="Email">Patient email</label><input asp-for="Email" autocomplete="off" required />
+        <label asp-for="Password">Initial password</label><input asp-for="Password" autocomplete="new-password" minlength="8" required />
+        <label asp-for="ConfirmPassword"></label><input asp-for="ConfirmPassword" autocomplete="new-password" minlength="8" required />
+        <button>Create patient login</button>
+    </form>
+</section>

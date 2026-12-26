@@ -1,0 +1,41 @@
+@model AccountProfile
+@{ ViewData["Title"] = "My profile"; }
+<div class="page-head between">
+    <div><div class="eyebrow">@Model.User.Role.RoleName · My profile</div><h1>@Model.Name</h1>
+        <p>@Model.User.Email @if (Model.Phone != null) { <span> · @Model.Phone</span> }</p>
+        @if (User.IsInRole(Roles.Doctor)) { <small>Google Calendar · @(Model.CalendarId ?? "No calendar linked")</small> }
+        <small>Account created @Clinic.Stamp(Model.User.CreatedAt)</small>
+    </div>
+    <div class="actions">
+        <a class="btn" asp-action="EditProfile">Edit profile</a>
+        <a class="btn outline" href="/Account/Password">Change password</a>
+    </div>
+</div>
+@if (User.IsInRole(Roles.Admin))
+{
+    <div class="actions"><a class="btn" href="/Admin/Employees">Manage accounts</a><a href="/Admin">Open dashboard</a></div>
+}
+else if (User.IsInRole(Roles.Technician))
+{
+    <h2>Performed studies</h2>
+    <div class="rows">
+        @if (!Model.Work.Any(a => a.Study != null)) { <p class="empty">No examinations performed yet.</p> }
+        @foreach (var a in Model.Work.Where(a => a.Study != null).OrderByDescending(a => a.Study!.PerformedAt))
+        {
+            <a class="visit-row" href="/Appointments/Details/@a.AppointmentId"><strong>Study #@a.Study!.StudyId</strong>
+                <span>@a.ExamType.Label · @a.Patient.FullName</span><span>@Clinic.Stamp(a.Study.PerformedAt)</span><span>→</span></a>
+        }
+    </div>
+    <div class="actions"><a href="/Appointments?status=Booked">View assigned examinations →</a></div>
+}
+else if (User.IsInRole(Roles.Doctor))
+{
+    <h2>My reports</h2>
+    <partial name="_Visits" model="Model.Work.Where(a => a.Report != null).ToList()" />
+    <div class="actions"><a href="/Appointments?status=Performed">Open pending studies →</a></div>
+}
+else
+{
+    <h2>Appointments I booked</h2>
+    <partial name="_Visits" model="Model.Work" />
+}

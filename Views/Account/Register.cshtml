@@ -1,0 +1,19 @@
+@model RegisterViewModel
+@{ ViewData["Title"] = "Create patient account"; }
+<section class="form-panel panel">
+    <div class="eyebrow">Patient portal</div><h1>Create an account</h1>
+    <p>Already a patient here? Ask the clinic administrator to set up access to your existing record.</p>
+    <form asp-action="Register" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="All"></div>
+        <div class="fields">
+            <div><label asp-for="FullName"></label><input asp-for="FullName" required autocomplete="name" /></div>
+            <div><label asp-for="DateOfBirth"></label><input asp-for="DateOfBirth" required max="@Clinic.Now.ToString("yyyy-MM-dd")" /></div>
+            <div><label asp-for="Phone"></label><input asp-for="Phone" type="tel" autocomplete="tel" required /></div>
+            <div><label asp-for="Email"></label><input asp-for="Email" required autocomplete="email" /></div>
+            <div><label asp-for="Password"></label><input asp-for="Password" minlength="8" required autocomplete="new-password" /><small>Use at least 8 characters.</small></div>
+            <div><label asp-for="ConfirmPassword"></label><input asp-for="ConfirmPassword" required autocomplete="new-password" /></div>
+            <div class="wide"><label asp-for="Photo">Patient photo (optional)</label><input type="file" asp-for="Photo" accept=".png,.jpg,.jpeg,.webp" /><small>JPG, PNG or WEBP up to 2 MB.</small></div>
+        </div>
+        <div class="actions"><button>Create account</button><a href="/Account/Login">Sign in instead</a></div>
+    </form>
+</section>

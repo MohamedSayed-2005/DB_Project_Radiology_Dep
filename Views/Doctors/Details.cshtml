@@ -1,0 +1,16 @@
+@model Doctor
+@{ ViewData["Title"] = Model.FullName; }
+<a href="/Doctors" class="back">← Radiologists</a>
+<article class="panel form-panel">
+    <div class="eyebrow">Radiologist · Nile Radiology</div><h1>@Model.FullName</h1>
+    <p>Reviews completed studies and prepares the findings and impression for assigned examinations.</p>
+    <p>Phone · <a href="tel:@Model.Phone" dir="ltr">@Model.Phone</a></p>
+    <div class="actions">
+        @if (User.IsInRole(Roles.Doctor) && User.Id() == Model.UserId)
+        { <a class="btn" href="/Account/EditProfile">Edit my profile</a> }
+        @if (User.Reception()) { <a class="btn" asp-controller="Appointments" asp-action="Book" asp-route-doctorId="@Model.DoctorId">Book appointment</a> }
+        else { <a class="btn" href="/Home/Contact">Contact reception</a> }
+        @if (User.Reception() || (User.IsInRole(Roles.Doctor) && User.Id() == Model.UserId))
+        { <a class="btn outline" asp-action="Calendar" asp-route-id="@Model.DoctorId">Calendar sync ↗</a> }
+    </div>
+</article>

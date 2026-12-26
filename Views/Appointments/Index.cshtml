@@ -1,0 +1,29 @@
+@model ScheduleViewModel
+@{
+    var doctor = User.IsInRole(Roles.Doctor);
+    var tech = User.IsInRole(Roles.Technician);
+    ViewData["Title"] = doctor ? "Radiologist worklist" : tech ? "My examinations" : "Appointments";
+}
+<div class="page-head between">
+    <div><div class="eyebrow">Schedule · Cairo time</div><h1>@ViewData["Title"]</h1></div>
+    @if (User.Reception()) { <a class="btn" href="/Appointments/Book">＋ Book appointment</a> }
+    @if (User.IsInRole(Roles.Patient)) { <a class="btn" href="/Home/Contact">Request an appointment</a> }
+</div>
+@if (doctor || tech)
+{
+    <div class="actions">
+        @if (doctor) { <a href="/Appointments?status=Performed">Awaiting report</a><a href="/Appointments?status=Draft">My drafts</a><a href="/Appointments?status=Reported">Final reports</a> }
+        else { <a href="/Appointments?status=Booked">Assigned to me</a><a href="/Account/Profile">Performed studies</a> }
+    </div>
+}
+<form method="get" class="toolbar">
+    <input name="search" type="search" aria-label="Search appointments" placeholder="Name or visit number" value="@Model.Search" />
+    <select name="status" aria-label="Status">
+        <option value="">All stages</option>
+        @foreach (var status in Enum.GetNames<VisitStatus>()) { <option selected="@(status == Model.Status)">@status</option> }
+        @if (User.Reception()) { <option value="Pending" selected="@(Model.Status == "Pending")">Sync pending</option> }
+        @if (doctor || User.IsInRole(Roles.Admin)) { <option value="Draft" selected="@(Model.Status == "Draft")">Draft reports</option> }
+    </select>
+    <button>Filter</button><a href="/Appointments">Reset</a>
+</form>
+<partial name="_Visits" model="Model.Visits" />

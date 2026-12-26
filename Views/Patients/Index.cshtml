@@ -1,0 +1,86 @@
+@model PatientListViewModel
+@inject IPhotoService Photos
+@{
+    ViewData["Title"] = "Patients";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h3 mb-0">Patients</h1>
+    @if (User.Reception()) { <a href="/PatientRegistration/Create" class="btn btn-primary">+ Register patient</a> }
+</div>
+
+<form method="get" asp-action="Index" class="toolbar">
+    <div class="col-sm-8 col-md-6">
+        <input type="search" name="search" value="@Model.Search" class="form-control"
+               placeholder="Search by name, ID or phone" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Search</button>
+        @if (!string.IsNullOrEmpty(Model.Search))
+        {
+            <a asp-action="Index" class="btn btn-link">Clear</a>
+        }
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle bg-white shadow-sm mb-3">
+        <thead>
+            <tr>
+                <th>Photo</th>
+                <th>ID</th>
+                <th>Patient name</th>
+                <th>Date of birth</th>
+                <th>Contact</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        @if (!Model.Items.Any())
+        {
+            <tr><td colspan="6" class="text-center text-muted py-4">No patients found.</td></tr>
+        }
+        @foreach (var p in Model.Items)
+        {
+            <tr>
+                <td><img class="patient-thumb" src="@Photos.GetUrl(p.PhotoFileName)" alt="Photo of @p.FullName" /></td>
+                <td>@p.PatientId</td>
+                <td><a asp-action="Details" asp-route-id="@p.PatientId">@p.FullName</a></td>
+                <td>@p.DateOfBirth.ToString("d MMM yyyy")</td>
+                <td>@p.Phone</td>
+                <td class="text-end">
+                    <a asp-action="Details" asp-route-id="@p.PatientId" class="btn btn-sm btn-outline-primary">Profile</a>
+                    @if (User.Reception())
+                    {
+                    <a asp-action="Edit" asp-route-id="@p.PatientId" class="btn btn-sm btn-outline-primary">Edit</a>
+                    @if (!p.UserId.HasValue)
+                    {
+                    <button type="button" class="btn btn-sm btn-outline-danger"
+                            data-delete
+                            data-id="@p.PatientId" data-name="@p.FullName">Delete</button>
+                    }
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <span class="text-muted">Page @Model.Page of @Model.TotalPages (@Model.TotalCount patients)</span>
+    <partial name="_Pagination" model="Model.Pagination" />
+</div>
+
+@if (User.Reception()) { <partial name="_DeleteConfirm" model="Model" /> }
+
+@section Scripts {
+    <script>
+        // Fill the confirmation modal with the patient chosen in the table
+        document.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => {
+            document.getElementById('deleteId').value = b.getAttribute('data-id');
+            document.getElementById('deletePatientName').textContent = b.getAttribute('data-name');
+            document.getElementById('deleteModal').showModal();
+        }));
+    </script>
+}

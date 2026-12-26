@@ -1,0 +1,26 @@
+@model MyProfileForm
+@{
+    ViewData["Title"] = "Edit my profile";
+    var employee = User.IsInRole(Roles.Staff) || User.IsInRole(Roles.Technician) || User.IsInRole(Roles.Doctor);
+}
+<a class="back" href="/Account/Profile">← My profile</a>
+<section class="panel form-panel">
+    <div class="eyebrow">My account</div>
+    <h1>Edit my profile</h1>
+    <form asp-action="EditProfile" method="post">
+        <div asp-validation-summary="All"></div>
+        <div class="fields">
+            @if (employee)
+            {
+                <div><label asp-for="FullName"></label><input asp-for="FullName" required /></div>
+                <div><label asp-for="Phone"></label><input asp-for="Phone" type="tel" required />
+                    @if (User.IsInRole(Roles.Doctor)) { <small>Use your work number. Visitors can see it on your profile.</small> }
+                </div>
+            }
+            <div><label asp-for="Email">Sign-in email</label><input asp-for="Email" required autocomplete="username" /></div>
+            <div><label asp-for="CurrentPassword"></label><input asp-for="CurrentPassword" autocomplete="current-password" />
+                <small>Required only when changing your email. Sign in again after the change.</small></div>
+        </div>
+        <div class="actions"><button>Save changes</button><a href="/Account/Profile">Cancel</a><a href="/Account/Password">Change password</a></div>
+    </form>
+</section>

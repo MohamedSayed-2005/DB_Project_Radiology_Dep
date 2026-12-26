@@ -1,0 +1,22 @@
+@model string
+<form asp-action="Employees" method="get" class="account-actions" style="flex-wrap:wrap">
+    <label for="role" style="margin:0">Role</label>
+    <select id="role" name="role" style="width:auto" onchange="this.form.submit()">
+        <option value="">All roles</option>
+        @foreach (var role in Roles.Employees.Append(Roles.Patient))
+        {
+            <option value="@role" selected="@(role == Model)">@role</option>
+        }
+    </select>
+    @if (ViewData["Status"] is string selectedStatus)
+    {
+        <label for="status" style="margin:0">Status</label>
+        <select id="status" name="status" style="width:auto" onchange="this.form.submit()">
+            @foreach (var status in new[] { "Current", "Active", "Disabled", "Archived", "All" })
+            {
+                <option value="@status" selected="@(selectedStatus == status)">@(status == "Current" ? "Active & disabled" : status)</option>
+            }
+        </select>
+    }
+    <noscript><button>Filter</button></noscript>
+</form>

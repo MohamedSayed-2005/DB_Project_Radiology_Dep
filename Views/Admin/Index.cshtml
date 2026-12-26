@@ -1,0 +1,46 @@
+@model DashboardViewModel
+@{ ViewData["Title"] = "Dashboard"; var total = Model.Counts.Values.Sum(); }
+<div class="page-head between"><div><div class="eyebrow">Administration · @Clinic.Now.ToString("dd MMM yyyy")</div><h1>Department overview</h1></div>
+<div class="actions">
+    <partial name="_RoleFilter" model="string.Empty" />
+    <a class="btn outline" href="/Admin/Employees">Manage accounts</a>
+    <a class="btn" href="/Appointments/Book">＋ Book appointment</a>
+</div></div>
+<div class="metrics">
+    <a href="/Patients">Patients<strong>@Model.Patients</strong></a>
+    <a href="/Doctors">Radiologists<strong>@Model.Doctors</strong></a>
+    <a href="/Admin/Employees?role=Technician">Technicians<strong>@Model.Technicians</strong></a>
+    <a href="/Admin/Employees?role=Staff">Staff<strong>@Model.Staff</strong></a>
+    <a href="/Appointments?status=Draft">Draft reports<strong>@Model.Drafts</strong></a>
+    <a href="/Appointments?status=Reported">Final reports<strong>@Model.Finals</strong></a>
+    <a href="/Admin/Inquiries">Open inquiries<strong>@Model.Unread</strong></a>
+    <a href="/Appointments?status=Pending">Google syncs pending<strong>@Model.Pending</strong></a>
+</div>
+<div class="fields">
+    <section class="panel"><h2>Appointment status</h2><p>@total appointments · All time</p>
+        @foreach (var status in Enum.GetValues<VisitStatus>())
+        {
+            var count = Model.Counts.GetValueOrDefault(status);
+            <a class="bar" href="/Appointments?status=@status"><div class="between"><span>@status</span><strong>@count</strong></div>
+                <progress value="@count" max="@Math.Max(1, total)" aria-label="@status"></progress></a>
+        }
+    </section>
+    <section class="panel"><h2>Examinations by month</h2><p>Based on the date performed in Cairo</p>
+        @if (!Model.Monthly.Any()) { <p>No studies recorded yet.</p> }
+        @foreach (var month in Model.Monthly)
+        {
+            <div class="bar"><div class="between"><span>@month.Month</span><strong>@month.Count</strong></div>
+                <progress value="@month.Count" max="@Model.Monthly.Max(m => m.Count)" aria-label="@month.Month"></progress></div>
+        }
+    </section>
+    @foreach (var doctors in new[] { true, false })
+    {
+        <section><h2>@(doctors ? "Radiologist workload" : "Technician workload")</h2>
+            <div class="table-responsive"><table>
+            <thead><tr><th>Employee</th><th>Assigned</th><th>@(doctors ? "To report" : "To perform")</th><th>@(doctors ? "Final" : "Performed")</th></tr></thead>
+            <tbody>@foreach (var row in doctors ? Model.DoctorWork : Model.TechnicianWork)
+            { <tr><td>@row.Name</td><td>@row.Assigned</td><td>@row.Pending</td><td>@row.Done</td></tr> }</tbody>
+            </table></div>
+        </section>
+    }
+</div>

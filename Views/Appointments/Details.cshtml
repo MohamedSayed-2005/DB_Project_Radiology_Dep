@@ -1,0 +1,98 @@
+@model Appointment
+@{
+    ViewData["Title"] = $"Examination #{Model.AppointmentId}";
+    var doctor = User.IsInRole(Roles.Doctor);
+    var technician = User.IsInRole(Roles.Technician);
+    var reception = User.Reception();
+    var id = Model.AppointmentId;
+    var draft = Model.Report?.Status == ReportStatus.Draft;
+}
+<a class="back" href="/Appointments">← My schedule</a>
+<div class="page-head between">
+    <div><div class="eyebrow">Examination #@id · @Clinic.Stamp(Model.StartsAt) Cairo</div>
+        <h1>@Model.ExamType.Modality.Name · @Model.ExamType.Name <span class="badge @Model.Status">@Model.Status</span></h1>
+        <span>@Model.ExamType.ConfigType.Name &nbsp; / &nbsp; @Model.Priority priority</span>
+    </div>
+    @if (reception || doctor)
+    {
+        <div><a class="btn outline" asp-controller="Doctors" asp-action="Calendar" asp-route-id="@Model.DoctorId">Google Calendar sync ↗</a>
+        <small>@(Model.CalendarPending ? "Sync pending" : Model.Status == VisitStatus.Cancelled ? "Event removed" : "Calendar synced")</small></div>
+    }
+</div>
+<div class="columns">
+    <div>
+        <section class="panel">
+            <h2>Examination history</h2>
+            <partial name="_History" model="Model" />
+        </section>
+        @if (technician && Model.Status == VisitStatus.Booked)
+        {
+            <section class="panel"><h2>Record examination</h2>
+            @if (Clinic.Local(Model.StartsAt).Date > Clinic.Now.Date)
+            { <p>Completion opens on the examination date.</p> }
+            else
+            {
+                <p>Confirm that you performed this examination. Your name and the current time will be recorded.</p>
+                <form asp-action="Perform" asp-route-id="@id" method="post" data-confirm="Confirm that you performed this examination?">
+                    <input type="hidden" name="revision" value="@Model.Revision" />
+                    <button>Mark as Completed</button>
+                </form>
+            }
+            </section>
+        }
+        @if (doctor && Model.Status == VisitStatus.Performed && Model.Study != null)
+        {
+            <section class="panel">
+                <h2>@(draft ? "Edit draft" : "Write report")</h2>
+                <p>Only you can see this draft. Finalizing releases the report and any attached PDF to the patient and locks further changes.</p>
+                <form asp-action="Report" asp-route-id="@id" method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="revision" value="@Model.Revision" />
+                    <label for="findings">Findings</label>
+                    <textarea id="findings" name="findings" rows="5" maxlength="4000">@Model.Report?.Findings</textarea>
+                    <label for="impression">Impression</label>
+                    <textarea id="impression" name="impression" rows="3" maxlength="2000">@Model.Report?.Impression</textarea>
+                    <label for="document">Attach a PDF (optional)</label>
+                    <input id="document" name="document" type="file" accept=".pdf,application/pdf" />
+                    <small>Up to 10 MB. @(Model.Report?.AttachmentPath != null ? "Choose a new PDF to replace the one below, or leave this empty to keep it." : "You can finalize this report without a file.")</small>
+                    @if (draft) { <partial name="_Documents" model="Model.Report!" /> }
+                    <div class="actions">
+                        <button class="outline" name="decision" value="Draft">Save draft</button>
+                        <button name="decision" value="Final" onclick="return confirm('Finalize this report and share it with the patient?')">Finalize report</button>
+                    </div>
+                </form>
+            </section>
+        }
+    </div>
+    <div>
+        <section class="panel"><h2>Assignment</h2>
+            <small>Patient #@Model.PatientId</small>
+            @if (technician) { <strong>@Model.Patient.FullName</strong> }
+            else { <a asp-controller="Patients" asp-action="Details" asp-route-id="@Model.PatientId">@Model.Patient.FullName</a> }
+            <small>Radiologist</small><strong>@Model.Doctor.FullName</strong>
+            <small>Technician</small><strong>@Model.Technician.FullName</strong>
+            @if (reception) { <small>Booked by</small><strong>@Model.Creator.Email</strong> }
+        </section>
+        @if (reception && Model.CalendarPending)
+        {
+            <form class="panel" asp-action="Retry" asp-route-id="@id" method="post">
+                <p>Google hasn’t confirmed the latest change. Check the calendar setup or let the automatic retry run.</p><button>Retry sync</button>
+            </form>
+        }
+        @if (reception && Model.Status == VisitStatus.Booked)
+        {
+            <section class="panel">
+                <h2>Manage appointment</h2>
+                <form class="stack" asp-action="Reschedule" asp-route-id="@id" method="post">
+                    <input type="hidden" name="revision" value="@Model.Revision" />
+                    <label for="localStart">New date and time in Cairo</label>
+                    <input type="datetime-local" id="localStart" name="localStart" value="@Clinic.Local(Model.StartsAt).ToString("yyyy-MM-ddTHH:mm")" step="60" required />
+                    <small>Choose any future start time. Each exam takes 30 minutes.</small><button>Reschedule</button>
+                </form>
+                <form asp-action="Cancel" asp-route-id="@id" method="post" data-confirm="Cancel this appointment and remove its calendar event?">
+                    <input type="hidden" name="revision" value="@Model.Revision" />
+                    <button class="danger outline">Cancel appointment</button>
+                </form>
+            </section>
+        }
+    </div>
+</div>

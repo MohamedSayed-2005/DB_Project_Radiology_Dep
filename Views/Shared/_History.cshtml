@@ -1,0 +1,20 @@
+@model Appointment
+<ol class="timeline">
+    <li><strong>Booked</strong><small>@Clinic.Stamp(Model.BookedAt)</small><p>@Model.Request</p></li>
+    @if (Model.RescheduledAt is DateTime moved) { <li><strong>Rescheduled</strong><small>@Clinic.Stamp(moved)</small></li> }
+    @if (Model.CancelledAt is DateTime cancelled) { <li><strong>Cancelled</strong><small>@Clinic.Stamp(cancelled)</small></li> }
+    @if (Model.Study is Study study)
+    {
+        <li><strong>Study #@study.StudyId performed</strong><small>@Clinic.Stamp(study.PerformedAt) · @study.Performer.FullName</small></li>
+    }
+    @if (Model.Report is { Status: ReportStatus.Final, ReportedAt: DateTime signed } report)
+    {
+        <li><strong>Final report · @Model.Doctor.FullName</strong><small>@Clinic.Stamp(signed)</small>
+            <h3>Findings</h3><p>@report.Findings</p>
+            <h3>Impression</h3><p>@report.Impression</p>
+            <partial name="_Documents" model="report" />
+        </li>
+    }
+    else if (Model.Status == VisitStatus.Performed) { <li><strong>Awaiting final report</strong></li> }
+    else if (Model.Status == VisitStatus.Reported) { <li><strong>Report finalized</strong></li> }
+</ol>

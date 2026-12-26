@@ -1,0 +1,36 @@
+@model ProfileViewModel
+@inject IPhotoService Photos
+@{
+    var patient = Model.Patient;
+    ViewData["Title"] = patient.FullName;
+}
+@if (!User.IsInRole(Roles.Patient)) { <a class="back" href="/Patients">← Patients</a> }
+<div class="page-head between">
+    <div class="identity"><img src="@Photos.GetUrl(patient.PhotoFileName)" alt="Patient photo" class="avatar" />
+    <div><div class="eyebrow">Patient #@patient.PatientId</div><h1>@patient.FullName</h1>
+    <span>Born @patient.DateOfBirth.ToString("dd MMM yyyy") &nbsp; · &nbsp; @patient.Phone</span></div></div>
+    <div class="actions">
+        @if (!User.IsInRole(Roles.Doctor)) { <a class="btn outline" asp-action="Edit" asp-route-id="@patient.PatientId">Edit profile</a> }
+        @if (User.Reception()) { <a class="btn" asp-controller="Appointments" asp-action="Book" asp-route-patientId="@patient.PatientId">Book appointment</a> }
+        @if (User.IsInRole(Roles.Patient)) { <a class="btn" href="/Home/Contact">Request appointment</a><a href="/Account/EditProfile">Edit sign-in email</a><a href="/Account/Password">Change password</a> }
+    </div>
+</div>
+@if (User.IsInRole(Roles.Admin) && patient.UserId == null)
+{
+    <div class="notice between">
+        <span>This patient has no portal account.</span>
+        <a class="btn outline small" asp-controller="Account" asp-action="CreatePatientLogin" asp-route-id="@patient.PatientId">Create patient login</a>
+    </div>
+}
+<h2>Visit history</h2>
+@if (Model.Visits.Count == 0) { <div class="empty">No visits recorded yet.</div> }
+@foreach (var a in Model.Visits)
+{
+    <section class="panel">
+        <div class="between"><div><h3>@a.ExamType.Label · @Clinic.Stamp(a.StartsAt)</h3>
+            <small>@a.Doctor.FullName · @a.Status</small></div>
+            <a asp-controller="Appointments" asp-action="Details" asp-route-id="@a.AppointmentId">Open examination →</a>
+        </div>
+        <partial name="_History" model="a" />
+    </section>
+}

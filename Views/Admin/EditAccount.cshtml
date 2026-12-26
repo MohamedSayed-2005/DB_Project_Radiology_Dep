@@ -1,0 +1,34 @@
+@model EditAccountForm
+@{ ViewData["Title"] = "Edit account"; }
+<a class="back" href="/Admin/Employees">← User accounts</a>
+<section class="panel form-panel">
+    <div class="eyebrow">Administration · @Model.Role</div>
+    <h1>Edit account</h1>
+    <form asp-action="EditAccount" asp-route-id="@Model.UserId" method="post">
+        <div asp-validation-summary="All"></div>
+        <div class="fields">
+            @if (Model.Role != Roles.Admin)
+            {
+                <div><label asp-for="FullName"></label><input asp-for="FullName" required /></div>
+                <div><label asp-for="Phone"></label><input asp-for="Phone" type="tel" required />
+                    @if (Model.Role == Roles.Doctor) { <small>Shown on the radiologist’s profile.</small> }
+                </div>
+            }
+            <div><label asp-for="Email"></label><input asp-for="Email" autocomplete="off" required /></div>
+            <div><label asp-for="Password"></label><input asp-for="Password" minlength="8" autocomplete="new-password" />
+                <small>Leave blank to keep the current password. Use at least 8 characters for a new one.</small>
+            </div>
+            @if (Model.UserId != User.Id())
+            {
+                <div><label asp-for="Status"></label>
+                    <select asp-for="Status">
+                        <option value="Active">Active</option>
+                        <option value="Disabled">Disabled</option>
+                    </select>
+                    <small>Disabling sign-in preserves the account and its history.</small>
+                </div>
+            }
+        </div>
+        <div class="actions"><button>Save changes</button><a href="/Admin/Employees">Cancel</a></div>
+    </form>
+</section>

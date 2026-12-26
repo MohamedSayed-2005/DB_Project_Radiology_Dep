@@ -1,0 +1,6 @@
+@model int
+@{ ViewData["Title"] = "Request unavailable"; }
+<div class="narrow panel"><div class="eyebrow">Error @Model</div>
+<h1>@(Model == 403 ? "Access restricted" : Model == 404 ? "Page not found" : "Request unavailable")</h1>
+<p>@(Model == 403 ? "Your account does not have permission to open this page." : "Check the address or return to the home page and try again.")</p>
+<a class="btn" href="/">Return home</a></div>

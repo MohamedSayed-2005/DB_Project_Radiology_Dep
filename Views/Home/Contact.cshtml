@@ -1,0 +1,14 @@
+@model Inquiry
+@{ ViewData["Title"] = "Contact reception"; }
+<div class="split">
+    <div><div class="eyebrow">Nile Radiology</div><h1>Contact reception</h1>
+    <p>Ask about an appointment, request a change or send a general inquiry. Include your preferred day and time for a booking request.</p>
+    <p>For your privacy, keep medical details out of this form. Sending a request does not confirm an appointment.</p></div>
+    <form class="panel stack" asp-action="Contact" method="post">
+        <div asp-validation-summary="All"></div>
+        <label asp-for="Name"></label><input asp-for="Name" autocomplete="name" required />
+        <label asp-for="Email"></label><input asp-for="Email" autocomplete="email" required />
+        <label asp-for="Message"></label><textarea asp-for="Message" rows="5" required></textarea>
+        <button>Send message →</button>
+    </form>
+</div>

@@ -1,0 +1,19 @@
+@model CalendarViewModel
+@{ ViewData["Title"] = "Google Calendar sync"; }
+<a class="back" href="/Doctors">← Radiologists</a>
+<div class="page-head between"><div><div class="eyebrow">Google Calendar · Cairo time</div><h1>@Model.Doctor.FullName</h1></div>
+@if (Model.Doctor.CalendarId != null)
+{
+    <a class="btn outline" target="_blank" rel="noopener noreferrer" href="https://calendar.google.com/calendar/u/0/r?cid=@Uri.EscapeDataString(Model.Doctor.CalendarId)">Open Google Calendar ↗</a>
+}
+</div>
+<p>This page shows the last sync result recorded by the hospital. Changes flow from appointments to Google Calendar.</p>
+@if (!Model.Configured) { <div class="notice error">Setup required. Configure the service account and the doctor’s test calendar ID. Unsynced changes stay pending.</div> }
+@if (Model.Visits.Count == 0) { <div class="empty">No appointments yet.</div> }
+@foreach (var visit in Model.Visits)
+{
+    <div class="event"><strong>@Clinic.Stamp(visit.StartsAt)</strong>
+        <a href="/Appointments/Details/@visit.AppointmentId">Radiology visit #@visit.AppointmentId</a>
+        <span>@(visit.CalendarPending ? "Pending" : visit.Status == VisitStatus.Cancelled ? "Removed" : "Synced")</span>
+    </div>
+}

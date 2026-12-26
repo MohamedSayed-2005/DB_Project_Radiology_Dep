@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+wwwroot/uploads/patients/*
+!wwwroot/uploads/patients/.gitkeep
+App_Data/
+.calendar-env/
+submission/
+*.log
+__pycache__/

@@ -1,0 +1,6 @@
+@model Report
+@foreach (var file in Model.Files.Where(f => f.FilePath == Model.AttachmentPath && Model.AttachmentType == "PDF"))
+{
+    <div class="file"><a asp-controller="Files" asp-action="Download" asp-route-id="@file.FileId">@(Model.AttachmentName ?? file.FileName) ↓</a>
+        <small>Report PDF · @Clinic.Stamp(file.UploadedAt)</small></div>
+}

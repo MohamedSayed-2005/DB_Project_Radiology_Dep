@@ -1,0 +1,11 @@
+@model AppUser
+@{ ViewData["Title"] = "Archived account"; }
+<a class="back" href="/Admin/Employees?status=Archived">← Archived accounts</a>
+<section class="panel form-panel">
+    <div class="eyebrow">Archived · @Model.Role.RoleName · Account #@Model.UserId</div>
+    <h1>@Model.ProfileName</h1>
+    <p>@Model.Email</p>
+    @if (Model.ProfilePhone != null) { <p>Phone · @Model.ProfilePhone</p> }
+    <p>This account can no longer sign in. Its history is preserved.</p>
+    @if (Model.Patient != null) { <a href="/Patients/Details/@Model.Patient.PatientId">Open patient record</a> }
+</section>

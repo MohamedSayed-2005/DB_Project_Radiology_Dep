@@ -1,0 +1,39 @@
+@model EmployeeForm
+@{ ViewData["Title"] = "Create employee account"; }
+<a class="back" href="/Admin/Employees">← User accounts</a>
+<section class="panel form-panel">
+    <div class="eyebrow">Administration</div><h1>Create employee account</h1>
+    <p>Give the initial password to the employee directly. They can change it in My profile.</p>
+    <form asp-action="CreateEmployee" method="post">
+        <div asp-validation-summary="All"></div>
+        <div class="fields">
+            <div class="wide"><label asp-for="Role"></label><select asp-for="Role" required>
+                <option value="">Choose a role</option>
+                @foreach (var role in Roles.Employees) { <option value="@role">@role</option> }
+            </select></div>
+            <div><label asp-for="Email"></label><input asp-for="Email" type="email" autocomplete="off" required /></div>
+            <div><label asp-for="Password"></label><input asp-for="Password" minlength="8" autocomplete="new-password" required /><small>Minimum 8 characters</small></div>
+            <div data-personal><label asp-for="FullName"></label><input asp-for="FullName" /></div>
+            <div data-personal><label asp-for="Phone"></label><input asp-for="Phone" type="tel" /><small>For radiologists, enter the work number shown on the public profile.</small></div>
+            <div class="wide" id="calendarField"><label asp-for="CalendarId"></label><input asp-for="CalendarId" /><small>Radiologists only. Can be configured later.</small></div>
+        </div>
+        <div class="actions"><button>Create account</button><a href="/Admin/Employees">Cancel</a></div>
+    </form>
+</section>
+@section Scripts {
+<script>
+    const role = document.querySelector('#Role');
+    function updateEmployeeFields() {
+        document.querySelectorAll('[data-personal]').forEach(field => {
+            field.hidden = role.value === 'Admin';
+            field.querySelector('input').disabled = field.hidden;
+            field.querySelector('input').required = !field.hidden;
+        });
+        const calendar = document.querySelector('#calendarField');
+        calendar.hidden = role.value !== 'Radiologist';
+        calendar.querySelector('input').disabled = calendar.hidden;
+    }
+    role.addEventListener('change', updateEmployeeFields);
+    updateEmployeeFields();
+</script>
+}
